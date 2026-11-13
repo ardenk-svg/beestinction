@@ -1,5 +1,7 @@
 package com.michiganecodata.beestinction.sim.colony;
 import java.util.Arrays;
+
+import com.michiganecodata.beestinction.sim.util.IntSmoothing;
 /**
  * OVERVIEW:      Worker bees stored as counts by age in days (never as individual objects). Used for the bees
  *                in the hive and for each forager group. Ages run from 0 to lifespanDays-1. At the start of each
@@ -72,8 +74,8 @@ public final class AgeHistogram implements AgeHistogramView {
      */
     @Override
     public int dying() {
-        // TODO(human): implement per RME above.
-        return 0;
+        // complete
+        return dying;
     }
 
     /**
@@ -82,7 +84,8 @@ public final class AgeHistogram implements AgeHistogramView {
      * EFFECTS:  Adds n bees to the age-0 cohort.
      */
     public void addNewborns(int n) {
-        // TODO(human): implement per RME above.
+        // complete
+        counts[0] += n;
     }
 
     /**
@@ -91,7 +94,8 @@ public final class AgeHistogram implements AgeHistogramView {
      * EFFECTS:  Adds n bees to the cohort aged `age` days. (Used to set up the starting colony.)
      */
     public void addAtAge(int age, int n) {
-        // TODO(human): implement per RME above.
+        // complete
+        counts[age] += n;
     }
 
     /**
@@ -103,8 +107,14 @@ public final class AgeHistogram implements AgeHistogramView {
      *           removeDyingSlice and returns the number of bees in the dying pool.
      */
     public int beginDay() {
-        // TODO(human): implement per RME above.
-        return 0;
+        // complete
+        dying += counts[lifespanDays() - 1];
+        dyingAtDayStart = dying;
+        for (int i = lifespanDays() - 1; i > 0; --i) {
+            counts[i] = counts[i - 1];
+        }
+        counts[0] = 0;
+        return dying;
     }
 
     /**
@@ -118,6 +128,9 @@ public final class AgeHistogram implements AgeHistogramView {
      */
     public int removeDyingSlice(int tickOfDay, int ticksPerDay) {
         // TODO(human): implement per RME above.
+        
+        IntSmoothing.sliceForTick(total(), tickOfDay, ticksPerDay);
+
         return 0;
     }
 
@@ -130,7 +143,17 @@ public final class AgeHistogram implements AgeHistogramView {
     @Override
     public int countAtLeastAge(int age) {
         // TODO(human): implement per RME above.
-        return 0;
+        if (age >= lifespanDays()) {
+            return 0;
+        }
+        if (age <= 0) {
+            age = 0;
+        }
+        int total = 0;
+        for (int i = age; i < lifespanDays() - 1; ++i) {
+            total += counts[i];
+        }
+        return total;
     }
 
     /**
@@ -142,7 +165,14 @@ public final class AgeHistogram implements AgeHistogramView {
     @Override
     public int countBelowAge(int age) {
         // TODO(human): implement per RME above.
-        return 0;
+        if (age <= 0) {
+            return 0;
+        }
+        if (age >= lifespanDays()) {
+            age = lifespanDays();
+        }
+        int total = total() - countAtLeastAge(age);
+        return total;
     }
 
     /**
@@ -154,6 +184,14 @@ public final class AgeHistogram implements AgeHistogramView {
      */
     public AgeHistogram takeOldest(int n, int minAge) {
         // TODO(human): implement per RME above.
+        for (int i = lifespanDays() - 1; i > minAge; --i) {
+            if (counts[i] >= n) {
+                counts[i] -= n;
+                break;
+            }
+            n -= counts[i];
+            counts[i] = 0;
+        }
         return new AgeHistogram(counts.length);
     }
 
