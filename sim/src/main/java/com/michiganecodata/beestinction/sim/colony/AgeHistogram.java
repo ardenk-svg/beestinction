@@ -130,7 +130,7 @@ public final class AgeHistogram implements AgeHistogramView {
         // TODO(human): implement per RME above.
         
         IntSmoothing.sliceForTick(total(), tickOfDay, ticksPerDay);
-
+        // not done
         return 0;
     }
 
@@ -150,7 +150,7 @@ public final class AgeHistogram implements AgeHistogramView {
             age = 0;
         }
         int total = 0;
-        for (int i = age; i < lifespanDays() - 1; ++i) {
+        for (int i = age; i < lifespanDays(); ++i) {
             total += counts[i];
         }
         return total;
@@ -171,7 +171,7 @@ public final class AgeHistogram implements AgeHistogramView {
         if (age >= lifespanDays()) {
             age = lifespanDays();
         }
-        int total = total() - countAtLeastAge(age);
+        int total = total() - countAtLeastAge(age) - dying;
         return total;
     }
 
@@ -184,7 +184,7 @@ public final class AgeHistogram implements AgeHistogramView {
      */
     public AgeHistogram takeOldest(int n, int minAge) {
         // TODO(human): implement per RME above.
-        for (int i = lifespanDays() - 1; i > minAge; --i) {
+        for (int i = lifespanDays() - 1; i >= minAge; --i) {
             if (counts[i] >= n) {
                 counts[i] -= n;
                 break;
@@ -192,6 +192,7 @@ public final class AgeHistogram implements AgeHistogramView {
             n -= counts[i];
             counts[i] = 0;
         }
+        // not done
         return new AgeHistogram(counts.length);
     }
 
