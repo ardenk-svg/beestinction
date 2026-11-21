@@ -44,6 +44,7 @@ public final class BroodBatch {
      */
     public void addEggs(int n) {
         // TODO(human): implement per RME above.
+        // complete
         count += n;
     }
 
@@ -53,6 +54,7 @@ public final class BroodBatch {
      * EFFECTS:  Adds p development points.
      */
     public void addPoints(int p) {
+        // complete
         devPoints += p;
     }
 
@@ -62,6 +64,7 @@ public final class BroodBatch {
      * EFFECTS:  Returns true if devPoints >= threshold.
      */
     public boolean isReady(int threshold) {
+        // complete
         if (devPoints >= threshold){
             return true;
         }

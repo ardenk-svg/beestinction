@@ -127,11 +127,11 @@ public final class AgeHistogram implements AgeHistogramView {
      *           start of the day (if nothing else touched the pool).
      */
     public int removeDyingSlice(int tickOfDay, int ticksPerDay) {
-        // TODO(human): implement per RME above.
-        
-        IntSmoothing.sliceForTick(total(), tickOfDay, ticksPerDay);
-        // not done
-        return 0;
+        // complete        
+        int share = (int) IntSmoothing.sliceForTick(dyingAtDayStart, tickOfDay, ticksPerDay);
+        share = Math.min(share, dying);
+        dying -= share;
+        return share;
     }
 
     /**
@@ -142,16 +142,16 @@ public final class AgeHistogram implements AgeHistogramView {
      */
     @Override
     public int countAtLeastAge(int age) {
-        // TODO(human): implement per RME above.
-        if (age >= lifespanDays()) {
-            return 0;
-        }
-        if (age <= 0) {
-            age = 0;
-        }
+        // complete
         int total = 0;
         for (int i = age; i < lifespanDays(); ++i) {
-            total += counts[i];
+            if (i <= 0) {
+                i = 0;
+            }
+            if (i >= lifespanDays()) {
+                return 0;
+            }
+            total += count(i);
         }
         return total;
     }
@@ -164,7 +164,7 @@ public final class AgeHistogram implements AgeHistogramView {
      */
     @Override
     public int countBelowAge(int age) {
-        // TODO(human): implement per RME above.
+        // complete
         if (age <= 0) {
             return 0;
         }
@@ -183,17 +183,19 @@ public final class AgeHistogram implements AgeHistogramView {
      *           ages. If fewer than n such bees exist, takes all of them. The dying pool is never taken.
      */
     public AgeHistogram takeOldest(int n, int minAge) {
-        // TODO(human): implement per RME above.
+        // complete
+        AgeHistogram result = new AgeHistogram(lifespanDays());
         for (int i = lifespanDays() - 1; i >= minAge; --i) {
-            if (counts[i] >= n) {
-                counts[i] -= n;
+            int take = Math.min(n, counts[i]);
+            result.counts[i] += take;
+            counts[i] -= take;
+            if (take == n) {
                 break;
-            }
-            n -= counts[i];
-            counts[i] = 0;
+            }           
+            n -= take;
         }
         // not done
-        return new AgeHistogram(counts.length);
+        return result;
     }
 
     /**
@@ -203,7 +205,11 @@ public final class AgeHistogram implements AgeHistogramView {
      *           this dying pool. other is not changed. Afterwards total() has grown by other.total().
      */
     public void merge(AgeHistogram other) {
-        // TODO(human): implement per RME above.
+        // complete
+        for (int i = 0; i < lifespanDays(); ++i) {
+           counts[i] += other.counts[i];
+        }
+        dying += other.dying;
     }
 
     /**
@@ -215,8 +221,29 @@ public final class AgeHistogram implements AgeHistogramView {
      *           No count becomes negative. Returns the number of bees killed.
      */
     public int killPercent(int pct) {
-        // TODO(human): implement per RME above.
-        return 0;
+        // complete
+        int killTot = total() * pct / 100;
+        int StartingKillTot = killTot;
+        int killCount;
+        killTot -= dying * pct / 100;
+        dying -= dying * pct / 100;
+        for (int i = lifespanDays() - 1; i >= 0; --i){
+            killCount = counts[i] * pct / 100;
+            killTot -= killCount;
+            counts[i] -= killCount;
+        }
+        int a = lifespanDays() - 1;
+        while (killTot > 0) {
+            if (counts[a] >= 1) {
+                counts[a] -= 1;
+                killTot -= 1;
+            }
+            --a;
+            if (a == -1) {
+                a = lifespanDays() - 1;
+            }
+        }
+        return StartingKillTot;
     }
 
     /**
@@ -225,8 +252,15 @@ public final class AgeHistogram implements AgeHistogramView {
      * EFFECTS:  Removes every bee (all cohorts and the dying pool) and returns how many there were.
      */
     public int killAll() {
-        // TODO(human): implement per RME above.
-        return 0;
+        // complete
+        int totalBee = 0;
+        for (int i = 0; i < lifespanDays(); i++){
+            totalBee += counts[i];
+            counts[i] = 0;
+        }
+        totalBee += dying;
+        dying = 0;
+        return totalBee;
     }
 
     @Override

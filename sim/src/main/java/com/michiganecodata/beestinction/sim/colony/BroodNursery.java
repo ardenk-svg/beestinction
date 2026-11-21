@@ -29,7 +29,11 @@ public final class BroodNursery {
      *           DECISION: one batch per day (eggs laid in later ticks of a day join that day's batch).
      */
     public void layEggs(int count, int day) {
-        // TODO(human): implement per RME above.
+        if (batches.get(batches.size() - 1).layDay() == day) { 
+            batches.get(batches.size() - 1).addEggs(count);            
+        } else {
+            batches.add(BroodBatch(count, day));
+        }
     }
 
     /**
@@ -40,6 +44,9 @@ public final class BroodNursery {
      */
     public void develop(int nurseCount, BalanceConfig cfg) {
         // TODO(human): implement per RME above.
+        for (int i = 0; i < batches.size() - 1; ++i) {
+            batches.get(i).addEggs(cfg.broodBasePointsPerTick() + nurseCount * cfg.broodNurseBonusPer100Nurses() / 100);
+        }
     }
 
     /**
@@ -49,8 +56,16 @@ public final class BroodNursery {
      *           Batches that are not ready stay, in order.
      */
     public int collectEmerged(int threshold) {
+        // complete ****CHECK****
         // TODO(human): implement per RME above.
-        return 0;
+        int total = 0;
+        for (int i = batches.size() - 1; i > 0 - 1; --i) {
+            if (batches.get(i).isReady(threshold)) {
+                total += batches.get(i).count();
+                batches.remove(i);
+            }
+        }
+        return total;
     }
 
     /**
