@@ -43,7 +43,6 @@ public final class BroodBatch {
      * EFFECTS:  Adds n more eggs to this batch (eggs laid later on the same day join the day's batch).
      */
     public void addEggs(int n) {
-        // TODO(human): implement per RME above.
         // complete
         count += n;
     }
@@ -65,10 +64,6 @@ public final class BroodBatch {
      */
     public boolean isReady(int threshold) {
         // complete
-        if (devPoints >= threshold){
-            return true;
-        }
-        
-        return false;
+            return devPoints >= threshold;   
     }
 }
