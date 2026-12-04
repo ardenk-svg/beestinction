@@ -74,8 +74,11 @@ public final class BroodNursery {
      * EFFECTS:  Returns the number of eggs in all batches.
      */
     public int total() {
-        // TODO(human): implement per RME above.
-        return 0;
+        int total = 0;
+            for (int i = 0; i < batches.size(); ++i) {
+                total += batches.get(i).count();
+            }
+        return total;
     }
 
     /**
@@ -85,6 +88,10 @@ public final class BroodNursery {
      */
     public int killAll() {
         // TODO(human): implement per RME above.
-        return 0;
+        int total = total();
+        for (int i = 0; i < batches.size(); ++i) {
+            batches.remove(0);
+        }
+        return total;
     }
 }
