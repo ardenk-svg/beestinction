@@ -1,13 +1,10 @@
 package com.michiganecodata.beestinction.sim.colony;
 
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Pending until AgeHistogram is implemented. Remove @Tag("pending") when it is, then run ./gradlew test. */
-@Tag("pending")
 class AgeHistogramTest {
     private static final int LIFESPAN = 42;
     private static final int TICKS_PER_DAY = 35;

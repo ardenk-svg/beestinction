@@ -1,10 +1,10 @@
 package com.michiganecodata.beestinction.sim.colony;
 
-import com.michiganecodata.beestinction.sim.config.BalanceConfig;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import com.michiganecodata.beestinction.sim.config.BalanceConfig;
 
 /**
  * OVERVIEW:      All developing brood, as batches in the order they were laid. Each tick every batch gains
@@ -29,7 +29,12 @@ public final class BroodNursery {
      *           DECISION: one batch per day (eggs laid in later ticks of a day join that day's batch).
      */
     public void layEggs(int count, int day) {
-        // TODO(human): implement per RME above.
+        //complete
+        if (!batches.isEmpty() && batches.get(batches.size() - 1).layDay() == day) { 
+            batches.get(batches.size() - 1).addEggs(count);            
+        } else {
+            batches.add(new BroodBatch(count, day));
+        }
     }
 
     /**
@@ -39,7 +44,10 @@ public final class BroodNursery {
      *           development points to every batch. With zero nurses brood still develops at the base rate.
      */
     public void develop(int nurseCount, BalanceConfig cfg) {
-        // TODO(human): implement per RME above.
+        // complete
+        for (int i = 0; i < batches.size(); ++i) {
+            batches.get(i).addPoints(cfg.broodBasePointsPerTick() + nurseCount * cfg.broodNurseBonusPer100Nurses() / 100);
+        }
     }
 
     /**
@@ -49,8 +57,15 @@ public final class BroodNursery {
      *           Batches that are not ready stay, in order.
      */
     public int collectEmerged(int threshold) {
-        // TODO(human): implement per RME above.
-        return 0;
+        // complete
+        int total = 0;
+        for (int i = batches.size() - 1; i > 0 - 1; --i) {
+            if (batches.get(i).isReady(threshold)) {
+                total += batches.get(i).count();
+                batches.remove(i);
+            }
+        }
+        return total;
     }
 
     /**
@@ -59,8 +74,11 @@ public final class BroodNursery {
      * EFFECTS:  Returns the number of eggs in all batches.
      */
     public int total() {
-        // TODO(human): implement per RME above.
-        return 0;
+        int total = 0;
+            for (int i = 0; i < batches.size(); ++i) {
+                total += batches.get(i).count();
+            }
+        return total;
     }
 
     /**
@@ -70,6 +88,10 @@ public final class BroodNursery {
      */
     public int killAll() {
         // TODO(human): implement per RME above.
-        return 0;
+        int total = total();
+        for (int i = 0; i < batches.size(); ++i) {
+            batches.remove(0);
+        }
+        return total;
     }
 }

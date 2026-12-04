@@ -1,5 +1,7 @@
 package com.michiganecodata.beestinction.sim.colony;
 import java.util.Arrays;
+
+import com.michiganecodata.beestinction.sim.util.IntSmoothing;
 /**
  * OVERVIEW:      Worker bees stored as counts by age in days (never as individual objects). Used for the bees
  *                in the hive and for each forager group. Ages run from 0 to lifespanDays-1. At the start of each
@@ -72,8 +74,8 @@ public final class AgeHistogram implements AgeHistogramView {
      */
     @Override
     public int dying() {
-        // TODO(human): implement per RME above.
-        return 0;
+        // complete
+        return dying;
     }
 
     /**
@@ -82,7 +84,8 @@ public final class AgeHistogram implements AgeHistogramView {
      * EFFECTS:  Adds n bees to the age-0 cohort.
      */
     public void addNewborns(int n) {
-        // TODO(human): implement per RME above.
+        // complete
+        counts[0] += n;
     }
 
     /**
@@ -91,7 +94,8 @@ public final class AgeHistogram implements AgeHistogramView {
      * EFFECTS:  Adds n bees to the cohort aged `age` days. (Used to set up the starting colony.)
      */
     public void addAtAge(int age, int n) {
-        // TODO(human): implement per RME above.
+        // complete
+        counts[age] += n;
     }
 
     /**
@@ -103,8 +107,14 @@ public final class AgeHistogram implements AgeHistogramView {
      *           removeDyingSlice and returns the number of bees in the dying pool.
      */
     public int beginDay() {
-        // TODO(human): implement per RME above.
-        return 0;
+        // complete
+        dying += counts[lifespanDays() - 1];
+        dyingAtDayStart = dying;
+        for (int i = lifespanDays() - 1; i > 0; --i) {
+            counts[i] = counts[i - 1];
+        }
+        counts[0] = 0;
+        return dying;
     }
 
     /**
@@ -117,8 +127,11 @@ public final class AgeHistogram implements AgeHistogramView {
      *           start of the day (if nothing else touched the pool).
      */
     public int removeDyingSlice(int tickOfDay, int ticksPerDay) {
-        // TODO(human): implement per RME above.
-        return 0;
+        // complete        
+        int share = (int) IntSmoothing.sliceForTick(dyingAtDayStart, tickOfDay, ticksPerDay);
+        share = Math.min(share, dying);
+        dying -= share;
+        return share;
     }
 
     /**
@@ -129,8 +142,18 @@ public final class AgeHistogram implements AgeHistogramView {
      */
     @Override
     public int countAtLeastAge(int age) {
-        // TODO(human): implement per RME above.
-        return 0;
+        // complete
+        int total = 0;
+        for (int i = age; i < lifespanDays(); ++i) {
+            if (i <= 0) {
+                i = 0;
+            }
+            if (i >= lifespanDays()) {
+                return 0;
+            }
+            total += count(i);
+        }
+        return total;
     }
 
     /**
@@ -141,8 +164,15 @@ public final class AgeHistogram implements AgeHistogramView {
      */
     @Override
     public int countBelowAge(int age) {
-        // TODO(human): implement per RME above.
-        return 0;
+        // complete
+        if (age <= 0) {
+            return 0;
+        }
+        if (age >= lifespanDays()) {
+            age = lifespanDays();
+        }
+        int total = total() - countAtLeastAge(age) - dying;
+        return total;
     }
 
     /**
@@ -153,8 +183,19 @@ public final class AgeHistogram implements AgeHistogramView {
      *           ages. If fewer than n such bees exist, takes all of them. The dying pool is never taken.
      */
     public AgeHistogram takeOldest(int n, int minAge) {
-        // TODO(human): implement per RME above.
-        return new AgeHistogram(counts.length);
+        // complete
+        AgeHistogram result = new AgeHistogram(lifespanDays());
+        for (int i = lifespanDays() - 1; i >= minAge; --i) {
+            int take = Math.min(n, counts[i]);
+            result.counts[i] += take;
+            counts[i] -= take;
+            if (take == n) {
+                break;
+            }           
+            n -= take;
+        }
+        // not done
+        return result;
     }
 
     /**
@@ -164,7 +205,11 @@ public final class AgeHistogram implements AgeHistogramView {
      *           this dying pool. other is not changed. Afterwards total() has grown by other.total().
      */
     public void merge(AgeHistogram other) {
-        // TODO(human): implement per RME above.
+        // complete
+        for (int i = 0; i < lifespanDays(); ++i) {
+           counts[i] += other.counts[i];
+        }
+        dying += other.dying;
     }
 
     /**
@@ -176,8 +221,29 @@ public final class AgeHistogram implements AgeHistogramView {
      *           No count becomes negative. Returns the number of bees killed.
      */
     public int killPercent(int pct) {
-        // TODO(human): implement per RME above.
-        return 0;
+        // complete
+        int killTot = total() * pct / 100;
+        int StartingKillTot = killTot;
+        int killCount;
+        killTot -= dying * pct / 100;
+        dying -= dying * pct / 100;
+        for (int i = lifespanDays() - 1; i >= 0; --i){
+            killCount = counts[i] * pct / 100;
+            killTot -= killCount;
+            counts[i] -= killCount;
+        }
+        int a = lifespanDays() - 1;
+        while (killTot > 0) {
+            if (counts[a] >= 1) {
+                counts[a] -= 1;
+                killTot -= 1;
+            }
+            --a;
+            if (a == -1) {
+                a = lifespanDays() - 1;
+            }
+        }
+        return StartingKillTot;
     }
 
     /**
@@ -186,8 +252,15 @@ public final class AgeHistogram implements AgeHistogramView {
      * EFFECTS:  Removes every bee (all cohorts and the dying pool) and returns how many there were.
      */
     public int killAll() {
-        // TODO(human): implement per RME above.
-        return 0;
+        // complete
+        int totalBee = 0;
+        for (int i = 0; i < lifespanDays(); i++){
+            totalBee += counts[i];
+            counts[i] = 0;
+        }
+        totalBee += dying;
+        dying = 0;
+        return totalBee;
     }
 
     @Override
